@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Lint and Typecheck
+        run: pnpm check
+
+      - name: Build
+        run: pnpm build
+
+      - name: Run Vitest unit/integration tests
+        run: pnpm test
+
+      - name: Install Playwright Browsers
+        run: pnpm dlx playwright install --with-deps chromium firefox
+
+      - name: Run Playwright E2E tests
+        run: pnpm playwright test
+
+      # Lighthouse CI setup - requires a server to run, which might be overkill for a basic CI setup
+      # For a simple local check or when deploying to Vercel/similar, Lighthouse is often integrated
+      # If a dedicated Lighthouse CI server is not available, consider running a basic audit
+      # directly in CI or relying on Vercel's built-in Lighthouse reporting.
+      # For now, I'll keep the placeholder, but note its complexity.
+      # - name: Run Lighthouse CI
+      #   uses: treosh/lighthouse-ci-action@v10
+      #   with:
+      #     uploadArtifacts: true
+      #     temporaryPublicStorage: true
+      #     # Add URL and other configuration for Lighthouse CI
